@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0912">
+<title>How Well Do You Know Us?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Dancing+Script:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--night:#0a0912;--umber:#1b120a;--gold:#e2bb72;--gold-hi:#f6dc9f;--gold-lo:#9c7a3c;--cream:#f3e9d3;--mute:#b9a98a;--ok:#58b883;--bad:#e0635b;
+--serif:"Cormorant Garamond","Palatino Linotype",Georgia,serif;--script:"Dancing Script","Segoe Script","Brush Script MT",cursive}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;font-family:var(--serif);color:var(--cream);overflow-x:hidden;
+background:radial-gradient(ellipse 70% 55% at 50% 46%,rgba(230,160,70,.17),transparent 70%),linear-gradient(180deg,var(--night),var(--umber));background-attachment:fixed}
+body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.6))}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+.stage{position:relative;z-index:2;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 16px}
+.card{position:relative;width:min(560px,100%);padding:40px 36px 34px;overflow:hidden;border:1px solid rgba(226,187,114,.42);border-radius:6px;
+background:linear-gradient(160deg,rgba(40,27,16,.88),rgba(17,12,11,.92));
+box-shadow:0 0 0 7px rgba(226,187,114,.05),0 0 80px rgba(230,160,70,.18),0 26px 60px rgba(0,0,0,.55);backdrop-filter:blur(6px);transition:height .5s ease}
+.card::before{content:"";position:absolute;inset:8px;border:1px solid rgba(226,187,114,.18);border-radius:3px;pointer-events:none}
+
+/* view transitions */
+.view{animation:inR .55s cubic-bezier(.2,.7,.2,1) .1s both}
+.view.fade{animation-name:fadeIn}
+.view.out{animation:outL .3s ease both}
+.view.out.fade{animation-name:fadeOut;animation-duration:.45s}
+@keyframes inR{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
+@keyframes outL{to{opacity:0;transform:translateX(-36px)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeOut{to{opacity:0}}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* type */
+h1{font:italic 600 clamp(2.2rem,7.4vw,3.1rem)/1.08 var(--serif);text-align:center;text-wrap:balance;
+background:linear-gradient(180deg,var(--gold-hi),var(--gold-lo));-webkit-background-clip:text;background-clip:text;color:transparent}
+.moon{text-align:center;color:var(--gold);font-size:1.4rem;margin-bottom:12px;text-shadow:0 0 14px var(--gold)}
+.lede{margin:18px auto 28px;max-width:30ch;text-align:center;font-size:1.3rem;line-height:1.5;color:var(--mute)}
+.note{margin-top:16px;text-align:center;font-style:italic;color:var(--mute);opacity:.8}
+.q{font:600 clamp(1.4rem,4.2vw,1.8rem)/1.32 var(--serif);text-wrap:pretty}
+sup{font-size:.62em;line-height:0}
+
+/* options */
+.opts{display:grid;gap:10px;margin:24px 0 26px}
+.opt{width:100%;display:flex;align-items:center;gap:14px;text-align:left;font:600 1.22rem/1.25 var(--serif);color:var(--cream);
+padding:13px 16px;background:rgba(255,235,200,.04);border:1px solid rgba(226,187,114,.28);border-radius:4px;cursor:pointer;
+-webkit-tap-highlight-color:transparent;transition:background .25s,border-color .25s,box-shadow .25s,transform .2s,opacity .3s,color .25s}
+.opt:hover{border-color:var(--gold);transform:translateY(-1px)}
+.opt:focus-visible,.btn:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px}
+.mk{flex:none;width:20px;height:20px;display:grid;place-items:center;border:1.5px solid var(--gold-lo);border-radius:50%;font:700 .85rem/1 var(--serif);font-style:normal;transition:.25s}
+.multi .mk{border-radius:4px}
+.opt.sel{background:linear-gradient(135deg,rgba(246,220,159,.27),rgba(226,187,114,.1));border-color:var(--gold-hi);box-shadow:0 0 22px rgba(226,187,114,.32)}
+.opt.sel .mk{border-color:var(--gold-hi);background:radial-gradient(circle,var(--gold-hi) 0 40%,transparent 46%)}
+.multi .opt.sel .mk{background:var(--gold)}
+.multi .opt.sel .mk::after{content:"✓";color:#2a1a0a}
+.opts.locked .opt{pointer-events:none}
+.opt.ok{background:rgba(88,184,131,.17);border-color:var(--ok);box-shadow:0 0 20px rgba(88,184,131,.28);color:#e4f7ec}
+.opt.no{background:rgba(224,99,91,.17);border-color:var(--bad);box-shadow:0 0 20px rgba(224,99,91,.25);color:#fbe3e0;animation:shake .4s}
+.opt.ok .mk{border-color:var(--ok)}
+.opt.no .mk{border-color:var(--bad)}
+.opt.ok .mk::after{content:"✓";color:var(--ok)}
+.opt.no .mk::after{content:"✕";color:var(--bad)}
+.opt.dim{opacity:.38}
+
+/* buttons */
+.btn{display:block;margin:0 auto;min-width:210px;padding:13px 30px;font:700 1.12rem var(--serif);letter-spacing:.04em;color:#2a1a0a;
+background:linear-gradient(180deg,var(--gold-hi),var(--gold) 60%,#c99a4a);border:0;border-radius:999px;cursor:pointer;
+box-shadow:0 6px 22px rgba(230,160,70,.35);transition:transform .2s,box-shadow .2s,opacity .3s,background .3s,color .3s}
+.btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 10px 30px rgba(230,160,70,.5)}
+.btn:disabled{opacity:.4;box-shadow:none;cursor:default}
+.btn.good{opacity:1;background:var(--ok);color:#06210f;box-shadow:0 6px 22px rgba(88,184,131,.4)}
+.btn.bad{opacity:1;background:var(--bad);color:#2a0805;box-shadow:0 6px 22px rgba(224,99,91,.35)}
+.btn.ghost{background:transparent;color:var(--gold-hi);border:1px solid var(--gold);box-shadow:none}
+.btn.ghost:hover{background:rgba(226,187,114,.12)}
+
+/* input */
+.txt-input { width: 100%; padding: 14px; font: 600 1.2rem var(--serif); color: var(--cream); background: rgba(255,235,200,.05); border: 1px solid rgba(226,187,114,.4); border-radius: 6px; outline: none; text-align: center; margin-bottom: 20px; }
+.txt-input::placeholder { color: rgba(226,187,114,.4); }
+.txt-input:focus { border-color: var(--gold-hi); box-shadow: 0 0 15px rgba(226,187,114,.2); }
+
+/* progress */
+.prog{margin-top:22px;text-align:center;font-style:italic;font-size:1.05rem;color:var(--mute);transition:opacity .6s}
+.prog.off{opacity:0}
+.dots{display:flex;justify-content:center;gap:9px;margin-top:10px}
+.dots b{width:7px;height:7px;border-radius:50%;background:rgba(226,187,114,.2);transition:.4s}
+.dots .done{background:var(--gold-lo)}
+.dots .now{background:var(--gold-hi);box-shadow:0 0 10px var(--gold)}
+
+/* finale */
+.score{text-align:center;font:600 clamp(3rem,12vw,4.2rem)/1 var(--serif);color:var(--gold-hi);text-shadow:0 0 28px rgba(230,160,70,.5)}
+.score em{font-size:.42em;color:var(--mute);margin:0 .35em}
+.stars{text-align:center;margin:12px 0 20px;font-size:1.4rem;letter-spacing:.3em;color:var(--gold)}
+.stars b{font-weight:400}
+.stars i{font-style:normal;opacity:.22}
+.msg{font:700 clamp(1.5rem,5vw,1.95rem)/1.5 var(--script);text-align:center;margin:0 0 30px;text-shadow:0 0 18px rgba(226,160,70,.3)}
+.msg span{display:inline-block;opacity:0;animation:fadeIn .8s ease forwards}
+
+/* lifeline overlay */
+#lifeline-modal { position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center; text-align: center; padding: 20px; backdrop-filter: blur(5px); }
+#lifeline-modal.show { display: flex; }
+.ll-box { background: #1b120a; border: 2px solid var(--gold); padding: 30px; border-radius: 10px; max-width: 400px; }
+.ll-box h3 { color: var(--gold-hi); margin-bottom: 10px; font-size: 1.5rem; }
+.ll-box p { margin-bottom: 20px; color: var(--mute); font-size: 1.1rem; }
+.ll-btn { display: block; width: 100%; margin-bottom: 10px; padding: 12px; background: var(--gold); color: #000; font-weight: bold; border: none; border-radius: 5px; cursor: pointer; font-family: var(--serif); font-size: 1rem; transition: 0.2s; }
+.ll-btn:hover { background: var(--gold-hi); }
+.ll-btn.cancel { background: transparent; color: var(--gold); border: 1px solid var(--gold); }
+
+/* review paper */
+.shade{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:16px;background:rgba(6,5,12,.82);backdrop-filter:blur(4px)}
+.shade[hidden]{display:none}
+.paper{width:min(620px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;padding:32px 30px 28px;color:#35250f;
+background:linear-gradient(170deg,#f7ebd1,#e8d4a9);border-radius:4px;box-shadow:0 0 70px rgba(230,160,70,.28),0 30px 70px rgba(0,0,0,.6);animation:lift .45s cubic-bezier(.2,.7,.2,1)}
+@keyframes lift{from{opacity:0;transform:translateY(20px) rotate(-.5deg)}}
+.paper h2{font:700 1.9rem/1.1 var(--serif);text-align:center}
+.sum{margin:8px 0 14px;text-align:center;font-style:italic;font-size:1.08rem;color:#6b5330}
+.rq{padding:16px 0 12px;border-top:1px solid rgba(90,60,20,.25)}
+.rq h3{font:700 1.2rem/1.3 var(--serif);margin-bottom:10px}
+.rq h3 em{font-style:normal;margin-right:8px}
+em.ok{color:#2e7d4f}
+em.no{color:#b0342d}
+.ro{display:flex;justify-content:space-between;gap:12px;margin-top:6px;padding:8px 12px;border:1px solid rgba(90,60,20,.2);border-radius:3px;font:600 1.1rem var(--serif)}
+.ro small{font:italic 500 .98rem var(--serif);white-space:nowrap;align-self:center}
+.ro.ok{background:rgba(46,125,79,.16);border-color:#2e7d4f;color:#14472b}
+.ro.no{background:rgba(176,52,45,.14);border-color:#b0342d;color:#7a1d18}
+.paper .btn{margin-top:18px;background:#35250f;color:var(--cream);box-shadow:none}
+
+@media(max-width:480px){.card{padding:32px 20px 26px}.opt{font-size:1.12rem;padding:12px 14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<main class="stage">
+  <section class="card" id="card"><div id="body"></div></section>
+  <div class="prog off" id="prog"><span id="pt"></span><div class="dots" id="dots"></div></div>
+</main>
+
+<!-- Lifeline Modal -->
+<div id="lifeline-modal">
+  <div class="ll-box">
+    <h3>Lifeline</h3>
+    <p>Need a hint? You can ask ROROR 2.67 for help. But beware... you'll have to answer a bonus question to claim your points.</p>
+    <button class="ll-btn" id="call-ai">Call ROROR 2.67</button>
+    <button class="ll-btn cancel" id="close-ll">Cancel</button>
+  </div>
+</div>
+
+<div class="shade" id="shade" hidden>
+  <div class="paper" role="dialog" aria-modal="true" aria-labelledby="rvt">
+    <h2 id="rvt">Review Answers</h2>
+    <div id="list"></div>
+    <button class="btn" id="shut">Close</button>
+  </div>
+</div>
+
+<script>
+const Q=[
+{q:"Saksham leaked the website last year. Who was the very first person he showed it to?",o:["Anant","Aarav","Abhiraj","Viaan"],a:["Anant"]},
+{q:"What was the first thing we both said when we realized we had telepathy?",o:["Padhaku","Ninni","Skill issue","Lowkey"],a:["Padhaku"]},
+{q:"What topic started our very first conversation online?",o:["Classwork","Homework","PBL","Club"],a:["Classwork"]},
+{q:"Before the confession, I had a few code names for you. Select all that apply.",o:["360","Atlas","Axolotl","Hostage"],a:["360","Atlas","Axolotl","Hostage"],multi:true},
+{q:"When was I planning to confess to you? Select all that apply.",o:["Children's Day","Club Presentation","PBL Presentation","14th November"],a:["Children's Day","Club Presentation","14th November"],multi:true},
+{q:"The sum of our roots is 1. If MD and ROROR are the two solutions to the quadratic equation x^2 - x + k = 0, and ROROR is exactly twice the value of MD, what is the value of the product of our roots, k?",o:["1/3","2/9","1/4","4/9"],a:["2/9"]}
+];
+
+const $=s=>document.querySelector(s);
+const card=$("#card"),body=$("#body"),P=$("#prog"),dots=$("#dots"),shade=$("#shade"),paper=$(".paper"),list=$("#list");
+const llModal = $("#lifeline-modal");
+let qi=0,sel=new Set(),busy=false,score=0;
+const log=[];
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const fmt=s=>s.replace("^2","<sup>2</sup>");
+const h=html=>{const d=document.createElement("div");d.className="view";d.innerHTML=html;return d};
+dots.innerHTML=Q.map(()=>"<b></b>").join("");
+
+/* audio */
+let ac;
+const initAudio=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume()}catch(e){}};
+const chime=()=>{
+  if(!ac)return;const t=ac.currentTime;
+  [523.25,659.25,783.99,1046.5].forEach((f,i)=>{
+    const o=ac.createOscillator(),g=ac.createGain(),s=t+i*.09;
+    o.type="sine";o.frequency.value=f;
+    g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.16,s+.03);g.gain.exponentialRampToValueAtTime(.0001,s+1.2);
+    o.connect(g).connect(ac.destination);o.start(s);o.stop(s+1.25);
+  });
+};
+const buzz=()=>{
+  if(!ac)return;const t=ac.currentTime;
+  const o=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter();
+  o.type="square";f.type="lowpass";f.frequency.value=700;
+  o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(90,t+.4);
+  g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.0001,t+.42);
+  o.connect(f).connect(g).connect(ac.destination);o.start(t);o.stop(t+.45);
+};
+
+async function show(build,slide){
+  const old=body.firstElementChild,h0=card.offsetHeight;
+  card.style.height=h0+"px";
+  if(old){old.classList.add("out");if(!slide)old.classList.add("fade");await wait(slide?300:450)}
+  const v=build();if(!slide)v.classList.add("fade");
+  body.replaceChildren(v);
+  card.style.height="auto";const h1=card.offsetHeight;
+  card.style.height=h0+"px";void card.offsetHeight;card.style.height=h1+"px";
+  setTimeout(()=>{card.style.height=""},560);
+}
+
+function intro(){
+  const v=h(`<p class="moon">✦</p><h1>How Well Do You Know Us?</h1>
+  <p class="lede">Six questions about our little universe. Take your time; the stars are in no hurry.</p>
+  <button class="btn" id="go">Start Quiz</button>`);
+  v.querySelector("#go").onclick=()=>{initAudio();qi=0;ask()};
+  return v;
+}
+const ask=()=>show(qView,true);
+
+function prog(){
+  P.classList.remove("off");
+  $("#pt").textContent=`Question ${qi+1} of ${Q.length}`;
+  [...dots.children].forEach((d,i)=>{d.className=i<qi?"done":i===qi?"now":""});
+}
+
+function qView(){
+  sel=new Set();busy=false;prog();
+  const q=Q[qi],m=!!q.multi;
+  const v=h(`<h2 class="q">${fmt(q.q)}</h2>
+  <div class="opts${m?" multi":""}">${q.o.map((t,i)=>`<button class="opt" data-i="${i}" aria-pressed="false"><i class="mk"></i><span>${t}</span></button>`).join("")}</div>
+  <button class="btn" id="ok" disabled>Confirm Answer</button>
+  <button class="btn ghost" id="ll" style="margin-top:15px;font-size:0.9rem;min-width:150px;padding:8px;">Use Lifeline</button>`);
+  
+  const box=v.querySelector(".opts"),ok=v.querySelector("#ok");
+  box.onclick=e=>{
+    const b=e.target.closest(".opt");if(!b||busy)return;
+    initAudio();
+    const i=+b.dataset.i;
+    if(m){sel.has(i)?sel.delete(i):sel.add(i)}else sel=new Set([i]);
+    box.querySelectorAll(".opt").forEach((o,k)=>{const on=sel.has(k);o.classList.toggle("sel",on);o.setAttribute("aria-pressed",on)});
+    ok.disabled=!sel.size;
+  };
+  ok.onclick=()=>grade(box,ok);
+  v.querySelector("#ll").onclick=()=>{ llModal.classList.add('show'); };
+  return v;
+}
+
+function grade(box,ok){
+  if(busy||!sel.size)return;busy=true;
+  const q=Q[qi],right=new Set(q.a.map(a=>q.o.indexOf(a)));
+  const good=sel.size===right.size&&[...sel].every(i=>right.has(i));
+  box.querySelectorAll(".opt").forEach((o,i)=>{
+    o.classList.remove("sel");
+    o.classList.add(right.has(i)?"ok":sel.has(i)?"no":"dim");
+  });
+  box.classList.add("locked");
+  ok.disabled=true;ok.className="btn "+(good?"good":"bad");ok.textContent=good?"Correct":"Not quite";
+  if(good){score++;chime()}else buzz();
+  log.push({picked:[...sel],good});
+  setTimeout(()=>{qi++;qi<Q.length?ask():finale()},1500);
+}
+
+// LIFELINE LOGIC
+$("#close-ll").onclick = () => llModal.classList.remove('show');
+$("#call-ai").onclick = () => {
+    window.open("https://25-atlas-2012.github.io/2.67-/", "_blank");
+    llModal.classList.remove('show');
+    setTimeout(showBonusQuestion, 500);
+};
+
+function showBonusQuestion() {
+    const v = h(`<h2 class="q">Bonus Question</h2>
+    <p class="lede" style="margin-bottom:15px;font-size:1.1rem;">What was the first movie you suggested me to watch?</p>
+    <input type="text" id="bonus-ans" class="txt-input" placeholder="Type your answer..." autocomplete="off">
+    <button class="btn" id="sub-bonus">Submit</button>`);
+    
+    const inp = v.querySelector("#bonus-ans");
+    const btn = v.querySelector("#sub-bonus");
+    
+    btn.onclick = () => {
+        const ans = inp.value.trim().toLowerCase();
+        const correct = ["ring", "rings", "the ring", "the rings"].includes(ans);
+        
+        if (correct) {
+            score++;
+            chime();
+            btn.className = "btn good";
+            btn.textContent = "Correct!";
+            inp.style.borderColor = "var(--ok)";
+        } else {
+            buzz();
+            btn.className = "btn bad";
+            btn.textContent = "Not quite";
+            inp.style.borderColor = "var(--bad)";
+        }
+        
+        btn.disabled = true;
+        inp.disabled = true;
+        log.push({bonus: true, answer: ans, good: correct});
+        setTimeout(() => { qi++; qi < Q.length ? ask() : finale(); }, 1500);
+    };
+    
+    show(() => v, true);
+}
+
+function finale(){P.classList.add("off");show(fin,false)}
+
+function fin(){
+  // Out of 7 now (6 questions + 1 potential bonus)
+  const total = 7; 
+  const m=score===total?"Perfect score. Of course you know us. You're the other half of this universe."
+    :score>=5?"You know us well. And even if you forget a detail, you never forget how much I love you."
+    :score>=3?"Looks like you need a refresher on our universe. That's okay. We have a lifetime left to study it together."
+    :"Okay, we definitely need to talk about our lore. But I still love you.";
+  const words=m.split(" ").map((w,i)=>`<span style="animation-delay:${(.8+i*.09).toFixed(2)}s">${w}</span>`).join(" ");
+  const v=h(`<p class="moon">✦</p>
+  <p class="score">${score}<em>of</em>${total}</p>
+  <p class="stars" aria-hidden="true"><b>${"★".repeat(score)}</b><i>${"★".repeat(total-score)}</i></p>
+  <p class="msg">${words}</p>
+  <button class="btn ghost" id="open">Review Answers</button>`);
+  v.querySelector("#open").onclick=openRv;
+  return v;
+}
+
+function openRv(){
+  list.innerHTML=`<p class="sum">You scored ${score} of 7. Green marks the right answers.</p>`+
+  Q.map((q,n)=>{
+    const rL = log[n];
+    const right=new Set(q.a.map(a=>q.o.indexOf(a)));
+    const isGood = rL ? rL.good : false;
+    const picked = rL && rL.picked ? rL.picked : [];
+    
+    return `<section class="rq"><h3><em class="${isGood?"ok":"no"}">${isGood?"✓":"✕"}</em>${n+1}. ${fmt(q.q)}</h3>`+
+    q.o.map((t,i)=>{
+      const p=picked.includes(i),c=right.has(i);
+      return `<div class="ro ${c?"ok":p?"no":""}"><span>${t}</span><small>${p?"your answer":c?"correct answer":""}</small></div>`;
+    }).join("")+`</section>`;
+  }).join("") + 
+  (log.find(l=>l.bonus) ? `<section class="rq"><h3><em class="${log.find(l=>l.bonus).good?"ok":"no"}">${log.find(l=>l.bonus).good?"✓":"✕"}</em>7. Bonus: First movie you suggested?</h3><div class="ro ${log.find(l=>l.bonus).good?"ok":"no"}"><span>${log.find(l=>l.bonus).answer}</span><small>your answer</small></div></section>` : "");
+  
+  shade.hidden=false;paper.scrollTop=0;$("#shut").focus();
+}
+const closeRv=()=>{shade.hidden=true;const b=document.getElementById("open");if(b)b.focus()};
+$("#shut").onclick=closeRv;
+shade.onclick=e=>{if(e.target===shade)closeRv()};
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!shade.hidden)closeRv()});
+
+/* starry sky */
+(()=>{
+  const c=$("#sky"),x=c.getContext("2d"),rm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  let W,H,S,F;
+  const dot=(px,py,r,col)=>{x.fillStyle=col;x.beginPath();x.arc(px,py,r,0,6.283);x.fill()};
+  function fit(){
+    const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);
+    S=Array.from({length:Math.round(W*H/5000)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.2+.25,p:Math.random()*6.3,s:Math.random()+.4,g:Math.random()<.2}));
+    F=Array.from({length:24},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.6+.8,v:Math.random()*.25+.08,p:Math.random()*6.3}));
+    if(rm)draw(0);
+  }
+  function draw(t){
+    x.clearRect(0,0,W,H);
+    for(const s of S){
+      const a=.3+.7*Math.abs(Math.sin(t/1100*s.s+s.p));
+      dot(s.x,s.y,s.r,s.g?`rgba(246,220,159,${a})`:`rgba(232,230,255,${a*.8})`);
+    }
+    for(const f of F){
+      if(!rm){f.y-=f.v;f.x+=Math.sin(t/2000+f.p)*.25;if(f.y<-9){f.y=H+9;f.x=Math.random()*W}}
+      const a=.4+.4*Math.sin(t/700+f.p);
+      dot(f.x,f.y,f.r*4,`rgba(255,200,110,${a*.16})`);
+      dot(f.x,f.y,f.r*.8,`rgba(255,228,165,${a})`);
+    }
+    if(!rm)requestAnimationFrame(draw);
+  }
+  addEventListener("resize",fit);fit();
+  if(!rm)requestAnimationFrame(draw);
+})();
+
+/* start */
+const first=intro();first.classList.add("fade");body.append(first);
+</script>
+</body>
+</html>
